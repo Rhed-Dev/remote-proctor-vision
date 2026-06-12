@@ -1,0 +1,53 @@
+{
+  "exam_start": "2026-06-01T09:00:00Z",
+  "entries": [
+    {
+      "kind": "login",
+      "t": "2026-06-01T09:00:00Z",
+      "ip": "203.0.113.5",
+      "session_token": "tok-a",
+      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) AppleWebKit/605.1.15 Safari/605.1.15",
+      "device_fingerprint": "fp-mbp-safari-a41"
+    },
+    {
+      "kind": "heartbeat",
+      "t": "2026-06-01T09:00:12Z",
+      "ip": "203.0.113.5",
+      "session_token": "tok-a",
+      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) AppleWebKit/605.1.15 Safari/605.1.15",
+      "device_fingerprint": "fp-mbp-safari-a41"
+    },
+    {
+      "kind": "login",
+      "t": "2026-06-01T09:00:18Z",
+      "ip": "192.0.2.7",
+      "session_token": "tok-b",
+      "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Edg/125.0",
+      "device_fingerprint": "fp-win-edge-77c"
+    },
+    {
+      "kind": "heartbeat",
+      "t": "2026-06-01T09:00:28Z",
+      "ip": "203.0.113.5",
+      "session_token": "tok-a",
+      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) AppleWebKit/537.36 Chrome/125.0",
+      "device_fingerprint": "fp-mbp-chrome-9b2"
+    },
+    {
+      "kind": "logout",
+      "t": "2026-06-01T09:00:38Z",
+      "ip": "192.0.2.7",
+      "session_token": "tok-b",
+      "user_agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Edg/125.0",
+      "device_fingerprint": "fp-win-edge-77c"
+    },
+    {
+      "kind": "logout",
+      "t": "2026-06-01T09:00:44Z",
+      "ip": "203.0.113.5",
+      "session_token": "tok-a",
+      "user_agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 14_5) AppleWebKit/537.36 Chrome/125.0",
+      "device_fingerprint": "fp-mbp-chrome-9b2"
+    }
+  ]
+}

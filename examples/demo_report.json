@@ -1,0 +1,145 @@
+{
+  "schema_version": 1,
+  "session_id": "demo-001",
+  "candidate_hash": "941f2e54e4c5559147d0339063c7af98a8924ef5b09df2222fea3149fba99962",
+  "generated_at": "2026-06-12T18:04:15.277194Z",
+  "duration_s": 48.0,
+  "incidents": [
+    {
+      "rule": "impossible_travel",
+      "source": "session",
+      "title": "Impossible travel",
+      "start_t": 0.0,
+      "end_t": 18.0,
+      "severity_score": 97.0,
+      "severity": "critical",
+      "confidence": 0.97,
+      "summary": "Logins moved Singapore -> New York (15332 km) implying 3066500 km/h",
+      "evidence": {
+        "from_city": "Singapore",
+        "to_city": "New York",
+        "distance_km": 15332.5,
+        "speed_kmh": 3066499.6,
+        "max_speed_kmh": 900.0
+      }
+    },
+    {
+      "rule": "gaze_offscreen",
+      "source": "vision",
+      "title": "Gaze off-screen",
+      "start_t": 6.0,
+      "end_t": 9.8,
+      "severity_score": 14.3,
+      "severity": "low",
+      "confidence": 0.75,
+      "summary": "Gaze off-screen 00:06-00:10 (4s)",
+      "evidence": {
+        "active_samples": 9,
+        "window_s": 6.0,
+        "peak_confidence": 0.75
+      }
+    },
+    {
+      "rule": "person_absent",
+      "source": "vision",
+      "title": "Candidate absent",
+      "start_t": 14.2,
+      "end_t": 20.0,
+      "severity_score": 28.9,
+      "severity": "medium",
+      "confidence": 0.8,
+      "summary": "Candidate absent 00:14-00:20 (6s)",
+      "evidence": {
+        "active_samples": 11,
+        "window_s": 8.0,
+        "peak_confidence": 0.8
+      }
+    },
+    {
+      "rule": "concurrent_session",
+      "source": "session",
+      "title": "Concurrent sessions",
+      "start_t": 18.0,
+      "end_t": 38.0,
+      "severity_score": 81.0,
+      "severity": "critical",
+      "confidence": 0.9,
+      "summary": "Two sessions overlapped 00:18-00:38 (20s) from different devices",
+      "evidence": {
+        "token_a": "tok-a",
+        "token_b": "tok-b",
+        "overlap_s": 20.0
+      }
+    },
+    {
+      "rule": "second_person",
+      "source": "vision",
+      "title": "Second person visible",
+      "start_t": 26.1,
+      "end_t": 35.9,
+      "severity_score": 54.8,
+      "severity": "high",
+      "confidence": 0.92,
+      "summary": "Second person visible 00:26-00:36 (10s)",
+      "evidence": {
+        "active_samples": 15,
+        "window_s": 8.0,
+        "peak_confidence": 0.92
+      }
+    },
+    {
+      "rule": "device_change",
+      "source": "session",
+      "title": "Device fingerprint changed",
+      "start_t": 28.0,
+      "end_t": 29.0,
+      "severity_score": 63.8,
+      "severity": "high",
+      "confidence": 0.85,
+      "summary": "Device fingerprint changed mid-session at 00:28",
+      "evidence": {
+        "token": "tok-a",
+        "previous_fingerprint": "fp-mbp-safari-a41",
+        "new_fingerprint": "fp-mbp-chrome-9b2"
+      }
+    },
+    {
+      "rule": "phone_present",
+      "source": "vision",
+      "title": "Phone visible",
+      "start_t": 39.0,
+      "end_t": 42.0,
+      "severity_score": 38.8,
+      "severity": "medium",
+      "confidence": 0.88,
+      "summary": "Phone visible 00:39-00:42 (3s)",
+      "evidence": {
+        "active_samples": 4,
+        "window_s": 6.0,
+        "peak_confidence": 0.88
+      }
+    }
+  ],
+  "max_severity": "critical",
+  "event_counts": {
+    "face_count": 65,
+    "gaze_offscreen_heuristic": 9,
+    "person_absent": 11,
+    "phone_present": 4
+  },
+  "pipeline": {
+    "total_frames": 480,
+    "sampled_frames": 76
+  },
+  "analytics": {
+    "entry_count": 6,
+    "login_count": 2,
+    "unique_ips": 2,
+    "unique_devices": 3,
+    "unique_tokens": 2,
+    "cities": [
+      "New York",
+      "Singapore"
+    ]
+  }
+}

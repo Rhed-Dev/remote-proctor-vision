@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Proctoring report — {{ report.session_id }}</title>
+<style>
+  :root {
+    --bg: #0f1419; --panel: #171e26; --panel-2: #1d2630; --line: #2a3642;
+    --text: #e6edf3; --muted: #8b9aab;
+    --low: #3fb950; --medium: #d29922; --high: #f0883e; --critical: #f85149;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 32px 24px; background: var(--bg); color: var(--text);
+         font: 15px/1.55 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+  .wrap { max-width: 980px; margin: 0 auto; }
+  h1 { font-size: 22px; margin: 0 0 4px; }
+  h2 { font-size: 15px; margin: 28px 0 10px; color: var(--muted);
+       text-transform: uppercase; letter-spacing: .08em; }
+  .meta { color: var(--muted); font-size: 13px; }
+  .meta code { color: var(--text); background: var(--panel-2); padding: 1px 6px; border-radius: 4px; }
+  .chips { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; }
+  .chip { padding: 3px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+          border: 1px solid var(--line); color: var(--muted); }
+  .chip b { color: var(--text); }
+  .chip.low b { color: var(--low); } .chip.medium b { color: var(--medium); }
+  .chip.high b { color: var(--high); } .chip.critical b { color: var(--critical); }
+  .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 16px; }
+  .row { display: grid; grid-template-columns: 180px 1fr; align-items: center; gap: 12px; margin: 8px 0; }
+  .row .name { font-size: 13px; color: var(--muted); text-align: right; }
+  .track { position: relative; height: 22px; background: var(--panel-2);
+           border-radius: 5px; overflow: hidden; }
+  .band { position: absolute; top: 2px; bottom: 2px; border-radius: 3px; opacity: .92; }
+  .band.low { background: var(--low); } .band.medium { background: var(--medium); }
+  .band.high { background: var(--high); } .band.critical { background: var(--critical); }
+  .axis { display: flex; justify-content: space-between; color: var(--muted);
+          font-size: 11px; margin-top: 6px; padding-left: 192px; }
+  .cards { display: grid; gap: 10px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-left-width: 4px;
+          border-radius: 8px; padding: 12px 16px; }
+  .card.low { border-left-color: var(--low); } .card.medium { border-left-color: var(--medium); }
+  .card.high { border-left-color: var(--high); } .card.critical { border-left-color: var(--critical); }
+  .card .head { display: flex; justify-content: space-between; gap: 12px; align-items: baseline; }
+  .card .title { font-weight: 650; }
+  .card .score { font-size: 13px; color: var(--muted); white-space: nowrap; }
+  .card .summary { color: var(--muted); font-size: 13px; margin-top: 2px; }
+  .evidence { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .evidence span { font-size: 11.5px; background: var(--panel-2); border: 1px solid var(--line);
+                   color: var(--muted); padding: 2px 8px; border-radius: 4px; }
+  .evidence span b { color: var(--text); font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  td, th { padding: 6px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+  th { color: var(--muted); font-weight: 600; }
+  .empty { color: var(--muted); font-size: 13px; }
+  footer { margin-top: 32px; color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Proctoring report</h1>
+  <p class="meta">
+    session <code>{{ report.session_id }}</code> ·
+    candidate <code>{{ report.candidate_hash[:16] }}…</code> (salted hash) ·
+    duration {{ report.duration_s | mmss }} ·
+    generated {{ report.generated_at.strftime("%Y-%m-%d %H:%M UTC") }}
+  </p>
+  <div class="chips">
+    <span class="chip">incidents <b>{{ report.incidents | length }}</b></span>
+    <span class="chip critical">critical <b>{{ counts["critical"] }}</b></span>
+    <span class="chip high">high <b>{{ counts["high"] }}</b></span>
+    <span class="chip medium">medium <b>{{ counts["medium"] }}</b></span>
+    <span class="chip low">low <b>{{ counts["low"] }}</b></span>
+    {% if report.pipeline %}
+    <span class="chip">frames sampled <b>{{ report.pipeline.sampled_frames }}/{{ report.pipeline.total_frames }}</b></span>
+    {% endif %}
+  </div>
+
+  <h2>Incident timeline</h2>
+  <div class="panel">
+    {% if rows %}
+      {% for row in rows %}
+      <div class="row">
+        <div class="name">{{ row.title }}</div>
+        <div class="track">
+          {% for band in row.bands %}
+          <div class="band {{ band.severity }}"
+               style="left: {{ band.left }}%; width: {{ band.width }}%;"
+               title="{{ band.label }}"></div>
+          {% endfor %}
+        </div>
+      </div>
+      {% endfor %}
+      <div class="axis"><span>00:00</span><span>{{ report.duration_s | mmss }}</span></div>
+    {% else %}
+      <p class="empty">No incidents — clean session.</p>
+    {% endif %}
+  </div>
+
+  <h2>Incidents</h2>
+  {% if cards %}
+  <div class="cards">
+    {% for incident in cards %}
+    <div class="card {{ incident.severity.value }}">
+      <div class="head">
+        <span class="title">{{ incident.title }}</span>
+        <span class="score">{{ incident.severity.value | upper }} · {{ incident.severity_score }} ·
+          {{ incident.start_t | mmss }}–{{ incident.end_t | mmss }}</span>
+      </div>
+      <div class="summary">{{ incident.summary }} — confidence {{ "%.2f" | format(incident.confidence) }},
+        source: {{ incident.source }}</div>
+      {% if incident.evidence %}
+      <div class="evidence">
+        {% for key, value in incident.evidence.items() %}
+        <span>{{ key }} <b>{{ value }}</b></span>
+        {% endfor %}
+      </div>
+      {% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="empty">No incidents were raised for this session.</p>
+  {% endif %}
+
+  <h2>Session analytics</h2>
+  <div class="panel">
+    <table>
+      <tr><th>Log entries</th><th>Logins</th><th>Unique IPs</th><th>Devices</th><th>Tokens</th><th>Cities</th></tr>
+      <tr>
+        <td>{{ report.analytics.entry_count }}</td>
+        <td>{{ report.analytics.login_count }}</td>
+        <td>{{ report.analytics.unique_ips }}</td>
+        <td>{{ report.analytics.unique_devices }}</td>
+        <td>{{ report.analytics.unique_tokens }}</td>
+        <td>{{ report.analytics.cities | join(", ") if report.analytics.cities else "—" }}</td>
+      </tr>
+    </table>
+    {% if session_incidents %}
+    <table style="margin-top: 10px;">
+      <tr><th>Check</th><th>Window</th><th>Severity</th><th>Detail</th></tr>
+      {% for incident in session_incidents %}
+      <tr>
+        <td>{{ incident.title }}</td>
+        <td>{{ incident.start_t | mmss }}–{{ incident.end_t | mmss }}</td>
+        <td>{{ incident.severity.value | upper }}</td>
+        <td>{{ incident.summary }}</td>
+      </tr>
+      {% endfor %}
+    </table>
+    {% else %}
+    <p class="empty" style="margin: 10px 0 0;">No session-log anomalies detected.</p>
+    {% endif %}
+  </div>
+
+  <footer>
+    Remote Proctor Vision · privacy-by-design: no raw frames stored, candidate ids salted &amp; hashed,
+    retention-swept event store.
+  </footer>
+</div>
+</body>
+</html>
